@@ -1,0 +1,9 @@
+{
+  "name": "MOTIONVERSE: The Kingdom of Motion",
+  "short_name": "MOTIONVERSE",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#17324d",
+  "description": "Offline-capable educational simulation for Grade 11 motion misconceptions."
+}

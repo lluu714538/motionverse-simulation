@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17324d">
+  <title>MOTIONVERSE: The Kingdom of Motion</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" data-screen="home" type="button" aria-label="กลับหน้าหลัก">
+        <span class="brand-mark">MV</span>
+        <span>
+          <strong>MOTIONVERSE</strong>
+          <small>The Kingdom of Motion</small>
+        </span>
+      </button>
+
+      <nav class="nav" aria-label="เมนูหลัก">
+        <button data-screen="characters" type="button">ตัวละคร</button>
+        <button data-screen="pretest" type="button">Pretest</button>
+        <button data-screen="missions" type="button">ภารกิจ</button>
+        <button data-screen="posttest" type="button">Posttest</button>
+        <button data-screen="dashboard" type="button">รายงาน</button>
+        <button data-screen="teacher" type="button">Teacher View</button>
+      </nav>
+    </header>
+
+    <main id="app" tabindex="-1"></main>
+
+    <footer class="footer">
+      <span>Simulation-Based Learning + Active Learning</span>
+      <span>หลักฐานประกอบการพัฒนานวัตกรรมการจัดการเรียนรู้ คศ.2</span>
+    </footer>
+  </div>
+
+  <template id="route-canvas-template">
+    <canvas class="sim-canvas" width="900" height="440"></canvas>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

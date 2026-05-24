@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulation 2 | การเคลื่อนที่ด้วยความเร่งคงตัว</title>
+  <style>
+    :root {
+      --ink: #22313d;
+      --muted: #62717f;
+      --paper: #f6f9fb;
+      --panel: #ffffff;
+      --line: #dbe5ec;
+      --blue: #2563eb;
+      --green: #0f9f6e;
+      --red: #d8476a;
+      --yellow: #f4b63d;
+      --violet: #7c3aed;
+      --axis: #526170;
+      --shadow: 0 16px 38px rgba(34, 49, 61, 0.12);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Tahoma", "Noto Sans Thai", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.58;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    header {
+      background: linear-gradient(180deg, rgba(216, 71, 106, 0.12), rgba(255, 255, 255, 0));
+      border-bottom: 1px solid var(--line);
+      padding: 22px 16px 18px;
+    }
+
+    .wrap {
+      width: min(1220px, 100%);
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 7px 11px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      font-weight: 800;
+      color: #be123c;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 3.3rem);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 920px;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 1.06rem;
+    }
+
+    main {
+      padding: 18px 16px 42px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2,
+    .panel h3 {
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .panel-head {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .control {
+      margin-bottom: 16px;
+    }
+
+    .control label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-weight: 800;
+    }
+
+    .value {
+      color: var(--red);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--red);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      min-height: 42px;
+      padding: 9px 10px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    .start { background: var(--green); }
+    .pause { background: var(--yellow); color: #4a3510; }
+    .reset { background: var(--red); }
+    .export { background: var(--blue); width: 100%; }
+
+    .scenario-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .scenario {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      padding: 9px 10px;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .scenario:hover,
+    .scenario:focus-visible {
+      border-color: var(--red);
+      outline: none;
+    }
+
+    .simulation {
+      display: grid;
+      gap: 16px;
+    }
+
+    .track {
+      height: 235px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(82, 97, 112, 0.08) 1px, transparent 1px) 0 0 / 40px 100%,
+        linear-gradient(180deg, #fff0f4 0%, #ffffff 70%);
+    }
+
+    .number-line {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      top: 128px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--axis);
+    }
+
+    .number-line::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: 50%;
+      width: 13px;
+      height: 13px;
+      border-top: 3px solid var(--axis);
+      border-right: 3px solid var(--axis);
+      transform: translateY(-50%) rotate(45deg);
+    }
+
+    .tick {
+      position: absolute;
+      top: 116px;
+      width: 2px;
+      height: 26px;
+      background: var(--axis);
+      transform: translateX(-1px);
+    }
+
+    .tick span {
+      position: absolute;
+      top: 29px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .car {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      width: 58px;
+      height: 34px;
+      border-radius: 8px 8px 5px 5px;
+      background: var(--red);
+      box-shadow: 0 12px 22px rgba(216, 71, 106, 0.24);
+      transform: translate(-50%, 0);
+      transition: transform 0.08s linear;
+    }
+
+    .car::before,
+    .car::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--ink);
+    }
+
+    .car::before { left: 8px; }
+    .car::after { right: 8px; }
+
+    .arrow {
+      position: absolute;
+      top: 48px;
+      height: 5px;
+      background: var(--green);
+      border-radius: 999px;
+      opacity: 0.9;
+    }
+
+    .arrow::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border-top: 4px solid var(--green);
+      border-right: 4px solid var(--green);
+      transform: translateY(-50%) rotate(45deg);
+    }
+
+    .arrow.left::after {
+      left: -2px;
+      right: auto;
+      transform: translateY(-50%) rotate(-135deg);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px;
+      background: #fff;
+      min-width: 0;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 2px;
+    }
+
+    .metric strong {
+      font-size: clamp(0.98rem, 2vw, 1.28rem);
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    .graph-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 245px;
+      display: block;
+      border-radius: 0 0 var(--radius) var(--radius);
+      background: #fff;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .note {
+      border-left: 5px solid var(--red);
+      background: #fff;
+      padding: 14px 16px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      border-top: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .note p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .formula-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .formula {
+      background: #fff6f8;
+      border: 1px solid #ffd2dc;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .case-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .case {
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .qa {
+      margin-top: 0;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 12px 14px;
+      font-weight: 900;
+    }
+
+    details p {
+      padding: 0 14px 14px;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 135px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px;
+      color: var(--ink);
+      background: #fbfdff;
+    }
+
+    @media (max-width: 1060px) {
+      .grid,
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .graph-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      main {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .buttons {
+        grid-template-columns: 1fr;
+      }
+
+      .track {
+        height: 215px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <a class="back" href="index.html">กลับเมนูหลัก</a>
+        <strong>Simulation เวอร์ชัน 2</strong>
+      </div>
+      <h1>การเคลื่อนที่แนวตรงด้วยความเร่งคงตัว</h1>
+      <p class="subtitle">
+        ปรับค่า x0, u, a และ t เพื่อเห็นผลของความเร่งต่อความเร็วปลาย ตำแหน่ง การกระจัด ระยะทาง และกราฟ x-t, v-t, a-t
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap grid">
+      <aside class="panel">
+        <div class="panel-head">
+          <h2>ตัวควบคุม</h2>
+        </div>
+        <div class="panel-body">
+          <div class="control">
+            <label for="x0">ตำแหน่งเริ่มต้น x0 <span class="value" id="x0Value"></span></label>
+            <input id="x0" type="range" min="-50" max="50" step="1" value="-30" />
+          </div>
+          <div class="control">
+            <label for="initialVelocity">ความเร็วต้น u <span class="value" id="uValue"></span></label>
+            <input id="initialVelocity" type="range" min="-20" max="20" step="1" value="0" />
+          </div>
+          <div class="control">
+            <label for="acceleration">ความเร่ง a <span class="value" id="aValue"></span></label>
+            <input id="acceleration" type="range" min="-8" max="8" step="0.5" value="2" />
+          </div>
+          <div class="control">
+            <label for="time">เวลา t <span class="value" id="tValue"></span></label>
+            <input id="time" type="range" min="0" max="12" step="0.1" value="6" />
+          </div>
+
+          <div class="buttons" aria-label="ปุ่มควบคุม Animation">
+            <button class="btn start" id="startBtn" type="button">Start</button>
+            <button class="btn pause" id="pauseBtn" type="button">Pause</button>
+            <button class="btn reset" id="resetBtn" type="button">Reset</button>
+          </div>
+
+          <h3>สถานการณ์ตัวอย่าง</h3>
+          <div class="scenario-grid">
+            <button class="scenario" type="button" data-x0="-40" data-u="0" data-a="2" data-t="7">1. เริ่มจากหยุดนิ่งแล้วเร่งไปข้างหน้า</button>
+            <button class="scenario" type="button" data-x0="-35" data-u="5" data-a="2" data-t="6">2. มีความเร็วต้นแล้วเร่งเพิ่ม</button>
+            <button class="scenario" type="button" data-x0="-10" data-u="14" data-a="-2" data-t="6">3. วัตถุชะลอความเร็ว</button>
+            <button class="scenario" type="button" data-x0="25" data-u="-6" data-a="-1.5" data-t="7">4. วัตถุเคลื่อนที่ย้อนกลับ</button>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button class="btn export" id="exportBtn" type="button">Export ผลการทดลอง</button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="simulation">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>ภาพจำลองการเคลื่อนที่</h2>
+            <span id="playStatus">พร้อมทดลอง</span>
+          </div>
+          <div class="track" id="track">
+            <div class="number-line"></div>
+            <div class="arrow" id="motionArrow"></div>
+            <div class="car" id="car" aria-label="วัตถุที่กำลังเคลื่อนที่"></div>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><span>ตำแหน่งเริ่มต้น x0</span><strong id="metricX0"></strong></div>
+          <div class="metric"><span>ตำแหน่งปัจจุบัน x</span><strong id="metricX"></strong></div>
+          <div class="metric"><span>ความเร็วต้น u</span><strong id="metricU"></strong></div>
+          <div class="metric"><span>ความเร็วปลาย v</span><strong id="metricV"></strong></div>
+          <div class="metric"><span>ความเร่ง a</span><strong id="metricA"></strong></div>
+          <div class="metric"><span>เวลา t</span><strong id="metricT"></strong></div>
+          <div class="metric"><span>การกระจัด Δx</span><strong id="metricDx"></strong></div>
+          <div class="metric"><span>ระยะทาง s</span><strong id="metricS"></strong></div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head"><h2>สมการพร้อมแทนค่าตัวเลข</h2></div>
+          <div class="panel-body formula-list">
+            <div class="formula" id="formulaV"></div>
+            <div class="formula" id="formulaX"></div>
+            <div class="formula" id="formulaS"></div>
+            <div class="formula" id="formulaV2"></div>
+          </div>
+        </section>
+
+        <div class="graph-grid">
+          <div class="panel">
+            <div class="panel-head"><h2>กราฟ x-t</h2></div>
+            <canvas id="xtGraph" width="520" height="340"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>กราฟ v-t</h2></div>
+            <canvas id="vtGraph" width="520" height="340"></canvas>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>กราฟ a-t</h2></div>
+            <canvas id="atGraph" width="520" height="340"></canvas>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <article class="note">
+            <h2>ความเร่งคืออะไร</h2>
+            <p>
+              ความเร่ง คือ อัตราการเปลี่ยนแปลงความเร็วต่อเวลา หากความเร่งเป็นบวก ความเร็วในทิศบวกเพิ่มขึ้น
+              หากความเร่งเป็นลบ ความเร็วเปลี่ยนไปทางทิศลบ และถ้าความเร่งเป็นศูนย์ ความเร็วจะคงที่
+            </p>
+          </article>
+
+          <article class="note">
+            <h2>กรณีของความเร่ง</h2>
+            <div class="case-list">
+              <div class="case"><strong>a &gt; 0:</strong> ความเร็วเปลี่ยนไปทางทิศบวกมากขึ้น</div>
+              <div class="case"><strong>a &lt; 0:</strong> ความเร็วเปลี่ยนไปทางทิศลบ อาจเป็นการชะลอหรือเร่งย้อนกลับ</div>
+              <div class="case"><strong>a = 0:</strong> ไม่มีการเปลี่ยนแปลงความเร็ว เป็นกรณีความเร็วคงที่</div>
+            </div>
+          </article>
+        </div>
+
+        <section class="panel qa">
+          <div class="panel-head"><h2>คำถามท้ายกิจกรรมพร้อมเฉลย</h2></div>
+          <div class="panel-body">
+            <details>
+              <summary>1. ความเร่งหมายถึงอะไร</summary>
+              <p>เฉลย: ความเร่งคืออัตราการเปลี่ยนแปลงความเร็วต่อเวลา</p>
+            </details>
+            <details>
+              <summary>2. ถ้า a = 0 กราฟ v-t มีลักษณะอย่างไร</summary>
+              <p>เฉลย: เป็นเส้นระดับแนวนอน เพราะความเร็วคงที่</p>
+            </details>
+            <details>
+              <summary>3. เมื่อ u = 0 และ a เป็นบวก วัตถุมีพฤติกรรมอย่างไร</summary>
+              <p>เฉลย: วัตถุเริ่มจากหยุดนิ่งแล้วความเร็วเพิ่มขึ้นในทิศบวก</p>
+            </details>
+            <details>
+              <summary>4. พื้นที่ใต้กราฟ v-t สัมพันธ์กับปริมาณใด</summary>
+              <p>เฉลย: สัมพันธ์กับการกระจัดในช่วงเวลานั้น</p>
+            </details>
+            <details>
+              <summary>5. เพราะเหตุใดกราฟ x-t เมื่อมีความเร่งคงตัวจึงเป็นกราฟโค้ง</summary>
+              <p>เฉลย: เพราะตำแหน่งขึ้นกับเวลาในรูป t² ตามสมการ x = x0 + ut + 1/2at²</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>ข้อความสรุป / CSV</h2></div>
+          <div class="panel-body">
+            <textarea id="exportText" readonly aria-label="ผลการทดลองสำหรับส่งออก"></textarea>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // ตัวแปรหลักของ simulation ความเร่งคงตัว
+    const x0Slider = document.getElementById("x0");
+    const uSlider = document.getElementById("initialVelocity");
+    const aSlider = document.getElementById("acceleration");
+    const tSlider = document.getElementById("time");
+    const x0Value = document.getElementById("x0Value");
+    const uValue = document.getElementById("uValue");
+    const aValue = document.getElementById("aValue");
+    const tValue = document.getElementById("tValue");
+    const car = document.getElementById("car");
+    const track = document.getElementById("track");
+    const motionArrow = document.getElementById("motionArrow");
+    const playStatus = document.getElementById("playStatus");
+    const exportText = document.getElementById("exportText");
+    const xtGraph = document.getElementById("xtGraph");
+    const vtGraph = document.getElementById("vtGraph");
+    const atGraph = document.getElementById("atGraph");
+
+    let isPlaying = false;
+    let animationTime = 0;
+    let lastFrame = null;
+    let animationId = null;
+    let tickSignature = "";
+    const domain = { min: -90, max: 90 };
+
+    function fmt(value, unit = "") {
+      return `${Number(value).toFixed(2)}${unit}`;
+    }
+
+    function readInputs() {
+      return {
+        x0: Number(x0Slider.value),
+        u: Number(uSlider.value),
+        a: Number(aSlider.value),
+        totalT: Number(tSlider.value)
+      };
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function mapX(x) {
+      const rect = track.getBoundingClientRect();
+      const left = 28;
+      const right = rect.width - 28;
+      return left + ((x - domain.min) / (domain.max - domain.min)) * (right - left);
+    }
+
+    function createTicks() {
+      const width = Math.round(track.getBoundingClientRect().width);
+      const signature = `${width}-${domain.min}-${domain.max}`;
+      if (signature === tickSignature && document.querySelector(".tick")) return;
+      tickSignature = signature;
+      document.querySelectorAll(".tick").forEach((tick) => tick.remove());
+      [-80, -60, -40, -20, 0, 20, 40, 60, 80].forEach((value) => {
+        const tick = document.createElement("div");
+        tick.className = "tick";
+        tick.style.left = `${mapX(value)}px`;
+        tick.innerHTML = `<span>${value}</span>`;
+        track.appendChild(tick);
+      });
+    }
+
+    function displacementAt(u, a, t) {
+      return u * t + 0.5 * a * t * t;
+    }
+
+    function distanceBySampling(u, a, totalT) {
+      // คำนวณระยะทางจากผลรวมของการเปลี่ยนตำแหน่งช่วงสั้น ๆ เพื่อรองรับกรณีกลับทิศ
+      const steps = 240;
+      let distance = 0;
+      let previous = 0;
+      for (let i = 1; i <= steps; i++) {
+        const t = (totalT * i) / steps;
+        const current = displacementAt(u, a, t);
+        distance += Math.abs(current - previous);
+        previous = current;
+      }
+      return distance;
+    }
+
+    function stateAt(time) {
+      const { x0, u, a, totalT } = readInputs();
+      const t = clamp(time, 0, totalT);
+      const dx = displacementAt(u, a, t);
+      const x = x0 + dx;
+      const v = u + a * t;
+      const distance = distanceBySampling(u, a, t);
+      return { x0, u, a, totalT, t, dx, x, v, distance };
+    }
+
+    function drawTrack(state) {
+      createTicks();
+      const xPixel = mapX(clamp(state.x, domain.min, domain.max));
+      car.style.left = `${xPixel}px`;
+      car.style.transform = "translate(-50%, 0)";
+      const x0Pixel = mapX(clamp(state.x0, domain.min, domain.max));
+      const left = Math.min(x0Pixel, xPixel);
+      const width = Math.max(0, Math.abs(xPixel - x0Pixel));
+      motionArrow.style.left = `${left}px`;
+      motionArrow.style.width = `${width}px`;
+      motionArrow.classList.toggle("left", state.dx < 0);
+      motionArrow.style.display = width < 2 ? "none" : "block";
+    }
+
+    function setMetric(id, text) {
+      document.getElementById(id).textContent = text;
+    }
+
+    function updateMetrics(state) {
+      x0Value.textContent = fmt(state.x0, " m");
+      uValue.textContent = fmt(state.u, " m/s");
+      aValue.textContent = fmt(state.a, " m/s²");
+      tValue.textContent = fmt(state.totalT, " s");
+      setMetric("metricX0", fmt(state.x0, " m"));
+      setMetric("metricX", fmt(state.x, " m"));
+      setMetric("metricU", fmt(state.u, " m/s"));
+      setMetric("metricV", fmt(state.v, " m/s"));
+      setMetric("metricA", fmt(state.a, " m/s²"));
+      setMetric("metricT", fmt(state.t, " s"));
+      setMetric("metricDx", fmt(state.dx, " m"));
+      setMetric("metricS", fmt(state.distance, " m"));
+      document.getElementById("formulaV").textContent =
+        `v = u + at = ${fmt(state.u)} + (${fmt(state.a)})(${fmt(state.t)}) = ${fmt(state.v)} m/s`;
+      document.getElementById("formulaX").textContent =
+        `x = x0 + ut + 1/2at² = ${fmt(state.x0)} + (${fmt(state.u)})(${fmt(state.t)}) + 1/2(${fmt(state.a)})(${fmt(state.t)})² = ${fmt(state.x)} m`;
+      document.getElementById("formulaS").textContent =
+        `s = ut + 1/2at² = (${fmt(state.u)})(${fmt(state.t)}) + 1/2(${fmt(state.a)})(${fmt(state.t)})² = ${fmt(state.dx)} m`;
+      document.getElementById("formulaV2").textContent =
+        `v² = u² + 2as ≈ ${fmt(state.u * state.u)} + 2(${fmt(state.a)})(${fmt(state.dx)}) = ${fmt(state.v * state.v)}`;
+    }
+
+    function setupCanvas(canvas) {
+      const ratio = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width * ratio));
+      canvas.height = Math.max(220, Math.floor(rect.height * ratio));
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      return { ctx, width: rect.width, height: rect.height };
+    }
+
+    function drawAxes(ctx, width, height, titleY) {
+      const pad = { left: 50, right: 16, top: 18, bottom: 38 };
+      ctx.clearRect(0, 0, width, height);
+      ctx.strokeStyle = "#dbe5ec";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const x = pad.left + ((width - pad.left - pad.right) * i) / 5;
+        const y = pad.top + ((height - pad.top - pad.bottom) * i) / 5;
+        ctx.beginPath();
+        ctx.moveTo(x, pad.top);
+        ctx.lineTo(x, height - pad.bottom);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(width - pad.right, y);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#526170";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, height - pad.bottom);
+      ctx.lineTo(width - pad.right, height - pad.bottom);
+      ctx.stroke();
+      ctx.fillStyle = "#62717f";
+      ctx.font = "13px Tahoma";
+      ctx.fillText("t (s)", width - 50, height - 12);
+      ctx.fillText(titleY, 10, 18);
+      return pad;
+    }
+
+    function graphScale(values, fallbackMin, fallbackMax) {
+      let min = Math.min(...values, fallbackMin);
+      let max = Math.max(...values, fallbackMax);
+      if (Math.abs(max - min) < 1) {
+        min -= 1;
+        max += 1;
+      }
+      const margin = (max - min) * 0.12;
+      return { min: min - margin, max: max + margin };
+    }
+
+    function drawGraph(canvas, points, yLabel, color, currentT) {
+      const { ctx, width, height } = setupCanvas(canvas);
+      const pad = drawAxes(ctx, width, height, yLabel);
+      const maxT = Math.max(1, readInputs().totalT);
+      const scale = graphScale(points.map((p) => p.y), -1, 1);
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+      const toX = (t) => pad.left + (t / maxT) * plotW;
+      const toY = (y) => pad.top + ((scale.max - y) / (scale.max - scale.min)) * plotH;
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      points.forEach((point, index) => {
+        const x = toX(point.t);
+        const y = toY(point.y);
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      const currentPoint = points.reduce((closest, point) =>
+        Math.abs(point.t - currentT) < Math.abs(closest.t - currentT) ? point : closest
+      , points[0]);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(toX(currentPoint.t), toY(currentPoint.y), 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawGraphs(state) {
+      const { x0, u, a, totalT } = readInputs();
+      const steps = 90;
+      const xtPoints = [];
+      const vtPoints = [];
+      const atPoints = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = (totalT * i) / steps;
+        xtPoints.push({ t, y: x0 + displacementAt(u, a, t) });
+        vtPoints.push({ t, y: u + a * t });
+        atPoints.push({ t, y: a });
+      }
+      drawGraph(xtGraph, xtPoints, "x (m)", "#d8476a", state.t);
+      drawGraph(vtGraph, vtPoints, "v (m/s)", "#2563eb", state.t);
+      drawGraph(atGraph, atPoints, "a (m/s²)", "#0f9f6e", state.t);
+    }
+
+    function render() {
+      const state = stateAt(animationTime);
+      drawTrack(state);
+      updateMetrics(state);
+      drawGraphs(state);
+    }
+
+    function step(timestamp) {
+      if (!lastFrame) lastFrame = timestamp;
+      const delta = (timestamp - lastFrame) / 1000;
+      lastFrame = timestamp;
+      if (isPlaying) {
+        const totalT = readInputs().totalT;
+        animationTime = Math.min(totalT, animationTime + delta);
+        if (animationTime >= totalT) {
+          isPlaying = false;
+          playStatus.textContent = "จบการทดลอง";
+        }
+        render();
+        animationId = requestAnimationFrame(step);
+      }
+    }
+
+    function start() {
+      if (animationTime >= readInputs().totalT) animationTime = 0;
+      isPlaying = true;
+      lastFrame = null;
+      playStatus.textContent = "กำลังเคลื่อนที่";
+      cancelAnimationFrame(animationId);
+      animationId = requestAnimationFrame(step);
+    }
+
+    function pause() {
+      isPlaying = false;
+      playStatus.textContent = "หยุดชั่วคราว";
+      cancelAnimationFrame(animationId);
+    }
+
+    function reset() {
+      isPlaying = false;
+      animationTime = 0;
+      playStatus.textContent = "พร้อมทดลอง";
+      cancelAnimationFrame(animationId);
+      render();
+    }
+
+    function exportResult() {
+      const finalState = stateAt(readInputs().totalT);
+      const rows = [
+        "หัวข้อ,ค่า,หน่วย",
+        `ตำแหน่งเริ่มต้น x0,${finalState.x0},m`,
+        `ตำแหน่งสุดท้าย x,${finalState.x},m`,
+        `ความเร็วต้น u,${finalState.u},m/s`,
+        `ความเร็วปลาย v,${finalState.v},m/s`,
+        `ความเร่ง a,${finalState.a},m/s^2`,
+        `เวลา t,${finalState.totalT},s`,
+        `การกระจัด Δx,${finalState.dx},m`,
+        `ระยะทาง s,${finalState.distance},m`
+      ];
+      exportText.value =
+        `สรุปผลการทดลอง: การเคลื่อนที่แนวตรงด้วยความเร่งคงตัว\n` +
+        `v = u + at = ${fmt(finalState.u)} + (${fmt(finalState.a)})(${fmt(finalState.totalT)}) = ${fmt(finalState.v)} m/s\n` +
+        `x = x0 + ut + 1/2at² = ${fmt(finalState.x)} m\n` +
+        `การกระจัด Δx = ${fmt(finalState.dx)} m, ระยะทาง s = ${fmt(finalState.distance)} m\n\n` +
+        rows.join("\n");
+      exportText.focus();
+      exportText.select();
+    }
+
+    [x0Slider, uSlider, aSlider, tSlider].forEach((slider) => {
+      slider.addEventListener("input", () => {
+        animationTime = Math.min(animationTime, readInputs().totalT);
+        render();
+      });
+    });
+
+    document.getElementById("startBtn").addEventListener("click", start);
+    document.getElementById("pauseBtn").addEventListener("click", pause);
+    document.getElementById("resetBtn").addEventListener("click", reset);
+    document.getElementById("exportBtn").addEventListener("click", exportResult);
+    document.querySelectorAll(".scenario").forEach((button) => {
+      button.addEventListener("click", () => {
+        x0Slider.value = button.dataset.x0;
+        uSlider.value = button.dataset.u;
+        aSlider.value = button.dataset.a;
+        tSlider.value = button.dataset.t;
+        reset();
+      });
+    });
+
+    window.addEventListener("resize", render);
+    render();
+    exportResult();
+  </script>
+</body>
+</html>
