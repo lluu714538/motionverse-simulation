@@ -1,9 +1,12 @@
 {
-  "name": "MOTIONVERSE: The Kingdom of Motion",
+  "name": "Motionverse Simulation",
   "short_name": "MOTIONVERSE",
+  "description": "สื่อจำลองสถานการณ์เรื่องปริมาณที่เกี่ยวข้องกับการเคลื่อนที่ สำหรับนักเรียนชั้นมัธยมศึกษาปีที่ 5",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f7fb",
-  "theme_color": "#17324d",
-  "description": "Offline-capable educational simulation for Grade 11 motion misconceptions."
+  "background_color": "#080B18",
+  "theme_color": "#080B18",
+  "orientation": "any",
+  "lang": "th"
 }

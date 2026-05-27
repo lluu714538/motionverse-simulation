@@ -3,44 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17324d">
-  <title>MOTIONVERSE: The Kingdom of Motion</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="theme-color" content="#080B18">
+  <meta name="description" content="Motionverse Simulation สื่อจำลองสถานการณ์เรื่องปริมาณที่เกี่ยวข้องกับการเคลื่อนที่สำหรับ ม.5">
+  <title>Motionverse Simulation</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=pa-v4">
 </head>
 <body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
   <div class="app-shell">
     <header class="topbar">
-      <button class="brand" data-screen="home" type="button" aria-label="กลับหน้าหลัก">
+      <button class="brand" data-screen="start" type="button" aria-label="กลับสู่หน้าเริ่มต้น">
         <span class="brand-mark">MV</span>
         <span>
           <strong>MOTIONVERSE</strong>
-          <small>The Kingdom of Motion</small>
+          <small>Neo Physics Simulation Lab</small>
         </span>
       </button>
 
       <nav class="nav" aria-label="เมนูหลัก">
-        <button data-screen="characters" type="button">ตัวละคร</button>
+        <button data-screen="start" type="button">เริ่มต้น</button>
         <button data-screen="pretest" type="button">Pretest</button>
-        <button data-screen="missions" type="button">ภารกิจ</button>
+        <button data-screen="activity1" type="button">Activity 1</button>
+        <button data-screen="activity2" type="button">Activity 2</button>
+        <button data-screen="activity3" type="button">Activity 3</button>
         <button data-screen="posttest" type="button">Posttest</button>
-        <button data-screen="dashboard" type="button">รายงาน</button>
-        <button data-screen="teacher" type="button">Teacher View</button>
+        <button data-screen="exit" type="button">Exit Ticket</button>
+        <button data-screen="report" type="button">Report</button>
+        <button data-screen="teacher" type="button">Teacher Evidence</button>
       </nav>
+
+      <div class="toggles" aria-label="ตัวเลือกการเข้าถึง">
+        <button id="sound-toggle" class="icon-button" type="button">เสียง: ปิด</button>
+        <button id="motion-toggle" class="icon-button" type="button">ลด Motion</button>
+      </div>
     </header>
 
     <main id="app" tabindex="-1"></main>
 
     <footer class="footer">
-      <span>Simulation-Based Learning + Active Learning</span>
-      <span>หลักฐานประกอบการพัฒนานวัตกรรมการจัดการเรียนรู้ คศ.2</span>
+      <span>Predict → Simulate → Interpret → Reflect</span>
+      <span>หลักฐานนวัตกรรมการจัดการเรียนรู้ PA/คศ.2 | ใช้ได้บน GitHub Pages</span>
     </footer>
   </div>
 
-  <template id="route-canvas-template">
-    <canvas class="sim-canvas" width="900" height="440"></canvas>
-  </template>
-
-  <script src="app.js"></script>
+  <script src="./app.js?v=pa-v4"></script>
 </body>
 </html>
